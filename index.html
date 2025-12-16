@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Examen Final - Programación I (Tienda de Videojuegos)</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-touch-callout: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      pointer-events: auto;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: attr(data-student);
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-45deg);
+      font-size: 80px;
+      font-weight: bold;
+      color: rgba(0, 0, 0, 0.05);
+      pointer-events: none;
+      z-index: 0;
+      white-space: nowrap;
+      text-transform: uppercase;
+      letter-spacing: 20px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-width: 900px;
+      width: 100%;
+      padding: 40px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .formulario-seccion { display: none; }
+    .formulario-seccion.activo { display: block; }
+
+    .examen-seccion { display: none; }
+    .examen-seccion.activo { display: block; }
+
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 15px;
+      font-size: 28px;
+    }
+
+    .subtitulo {
+      text-align: center;
+      color: #666;
+      margin-bottom: 30px;
+      font-size: 14px;
+    }
+
+    .formulario-grupo { margin-bottom: 20px; }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #555;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+      transition: border-color 0.3s;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .botones {
+      display: flex;
+      gap: 10px;
+      margin-top: 30px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 12px 30px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-buscar {
+      background: #667eea;
+      color: white;
+    }
+
+    .btn-buscar:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-volver {
+      background: #f0f0f0;
+      color: #333;
+    }
+
+    .btn-volver:hover { background: #e0e0e0; }
+
+    .error {
+      background: #fed7d7;
+      color: #c53030;
+      padding: 12px;
+      border-radius: 6px;
+      margin-top: 15px;
+      border-left: 4px solid #c53030;
+    }
+
+    .examen-contenido {
+      font-size: 13px;
+      line-height: 1.6;
+      color: #333;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      font-family: 'Courier New', monospace;
+      background: #f9f9f9;
+      padding: 20px;
+      border-radius: 6px;
+      max-height: 600px;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .estudiante-info {
+      background: #f0f7ff;
+      padding: 15px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+      border-left: 4px solid #667eea;
+    }
+
+    .estudiante-info p {
+      margin: 5px 0;
+      font-size: 14px;
+    }
+
+    .proteccion-captura {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+      background: linear-gradient(45deg,
+        transparent 25%,
+        rgba(255, 0, 0, 0.02) 25%,
+        rgba(255, 0, 0, 0.02) 50%,
+        transparent 50%,
+        transparent 75%,
+        rgba(255, 0, 0, 0.02) 75%);
+      background-size: 50px 50px;
+    }
+
+    @media print {
+      body { background: white; }
+      .container { box-shadow: none; padding: 20px; }
+      .botones { display: none; }
+      .examen-contenido { max-height: none; overflow: visible; background: white; }
+      body::before { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="proteccion-captura"></div>
+
+  <div class="container">
+    <div class="formulario-seccion activo">
+      <h1>Universidad Politécnica Internacional</h1>
+      <p class="subtitulo">Ing. Jeffry Carballo Vargas, Mag.</p>
+      <p class="subtitulo">Ingrese su número de identificación para obtener su examen personalizado</p>
+
+      <div class="formulario-grupo">
+        <label for="cedula">Número de Identificación:</label>
+        <input type="text" id="cedula" placeholder="Ej: 123456789" autofocus />
+      </div>
+
+      <div id="error-mensaje"></div>
+
+      <div class="botones">
+        <button class="btn-buscar" onclick="buscarExamen()">Obtener Examen</button>
+      </div>
+    </div>
+
+    <div class="examen-seccion">
+      <div class="estudiante-info">
+        <p><strong>Estudiante:</strong> <span id="nombre-estudiante"></span></p>
+        <p><strong>Identificación:</strong> <span id="cedula-estudiante"></span></p>
+      </div>
+
+      <div class="examen-contenido" id="contenido-examen"></div>
+
+      <div class="botones">
+        <button class="btn-volver" onclick="volverAlInicio()">Volver</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'PrintScreen' || e.keyCode === 44) {
+        e.preventDefault(); e.stopPropagation();
+        mostrarAlertaSeguridad('⚠️ Las capturas de pantalla están deshabilitadas');
+        return false;
+      }
+    });
+
+    document.addEventListener('contextmenu', function(e) {
+      e.preventDefault(); e.stopPropagation(); return false;
+    }, true);
+
+    document.addEventListener('keydown', function(e) {
+      const k = (e.key || '').toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && ['c','x','v','s','p','u'].includes(k)) { e.preventDefault(); return false; }
+      if (e.key === 'F12') { e.preventDefault(); return false; }
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && ['i','c','j','k'].includes(k)) { e.preventDefault(); return false; }
+      if (e.metaKey && e.altKey && ['i','u'].includes(k)) { e.preventDefault(); return false; }
+    }, true);
+
+    document.addEventListener('selectstart', function(e) {
+      if (e.target.closest('.examen-contenido, .estudiante-info, h1, .subtitulo')) {
+        e.preventDefault(); return false;
+      }
+    }, true);
+
+    document.addEventListener('copy', function(e) { e.preventDefault(); return false; }, true);
+    document.addEventListener('cut', function(e) { e.preventDefault(); return false; }, true);
+    document.addEventListener('dragstart', function(e) { e.preventDefault(); return false; }, true);
+
+    let devtoolsOpen = false;
+    setInterval(function() {
+      let threshold = 160;
+      if (window.outerWidth - window.innerWidth > threshold || window.outerHeight - window.innerHeight > threshold) {
+        if (!devtoolsOpen) {
+          devtoolsOpen = true;
+          console.clear();
+          mostrarAlertaSeguridad('⚠️ Las herramientas de desarrollador están deshabilitadas');
+        }
+      } else {
+        devtoolsOpen = false;
+      }
+    }, 500);
+
+    console.log = function() {};
+    console.warn = function() {};
+    console.error = function() {};
+    console.table = function() {};
+    console.debug = function() {};
+    console.info = function() {};
+    console.dir = function() {};
+    console.dirxml = function() {};
+
+    function mostrarAlertaSeguridad(mensaje) {
+      const alerta = document.createElement('div');
+      alerta.textContent = mensaje;
+      alerta.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: #f56565;
+        color: white;
+        padding: 15px 20px;
+        border-radius: 8px;
+        z-index: 10000;
+        font-weight: bold;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        animation: slideIn 0.3s ease-out;
+      `;
+      document.body.appendChild(alerta);
+      setTimeout(() => alerta.remove(), 3000);
+    }
+
+    // LISTA DE ESTUDIANTES
+    const ESTUDIANTES = [["402740954","ARGUEDAS VALERIN ISACC"],
+      ["119790993","BENAVIDES ROJAS ALISON"],
+      ["208560842","BRAVO CHACON WILSON JULIAN"],
+      ["119810640","CORDERO TRUJILLO ARIANA YURELIS"],
+      ["117003140109","CORONADO GIRALDO DANIEL ARTURO"],
+      ["118130256","CORRALES MORA DANIEL"],
+      ["119201134729","ESCALONA CORDOVA MARIA YOXELIN"],
+      ["120080926","ESTRADA MEDRANO ELIECER DANIEL"],
+      ["119540123","PEREZ CHAVARRIA YOHEL BRAZIT"],
+      ["208840793","PICADO GOMEZ YEUDY ANDREA"],
+      ["208910956","PICADO GUTIERREZ BRITANY YALESKA"],
+      ["703360213","REID TEMPLE ANSHUANICK JAHEIM"],
+      ["402760192","ROJAS TREJOS JEFFRY JAVIER"],
+      ["119700952","SANCHEZ ARAGON DIDIER JOSUE"],
+      ["402760143","VELASQUEZ MASIS JAFET ALEXIS"],
+      ["BE050933","VILLALOBOS VALENCIA FENRY"]];
+
+    // Temáticas parecidas (se personalizan por cédula)
+    const TIENDAS = ["PixelZone","GameHub","NeoArcade Store","RetroByte","LevelUp Games","Joystick Central","UltraGaming","NextGen Market"];
+    const CIUDADES = ["San José","Heredia","Alajuela","Cartago","Puntarenas","Limón","Guanacaste"];
+    const MEMBRESIAS = ["Membresía Silver","Membresía Gold","Membresía Platinum","Membresía Estudiantil","Membresía Familiar"];
+    const PROMOS = ["PROMO-EXAMEN","PROMO-NAVIDAD","PROMO-FINDE","PROMO-LANZAMIENTO","PROMO-2x1"];
+    const CONSOLAS = ["PlayStation","Xbox","Nintendo","PC Gaming","Multiplataforma"];
+    const GENEROS = ["Acción","Aventura","Deportes","Carreras","Estrategia","RPG","Simulación"];
+
+    const RUBRICA = `Rubros para evaluar
+
+Rubro para Evaluar                                              Puntos  Pts Obtenidos
+---------------------------------------------------------------------------------------
+Nombra el proyecto como appVideojuegos_NombreApellidos           1
+Dentro de appVideojuegos_NombreApellidos, crea una carpeta
+y la nombra examen                                               1
+Dentro de examen, crea los archivos: __init__.py y videojuegos.py 2
+Crea una clase principal y la nombra Videojuegos                 1
+Crea el método constructor donde recibe como parámetro el nombre
+del cliente, cantidad de juegos, costo promedio por juego y
+porcentaje de descuento                                          5
+Dentro de esta misma clase, crea las cinco funciones solicitadas 5
+Las fórmulas de calcular_costo_juegos, calcular_descuento y
+calcular_costo_total son implementadas correctamente             3
+Utiliza un menú de opciones para elegir entre ingresar datos,
+calcular el costo o salir                                        3
+El menú de opciones se repite hasta que el usuario ingrese
+la opción de salir                                               1
+Guarda los datos ingresados y el resultado del cálculo en un
+archivo de texto utilizando el modo de apertura "a" (append)     8
+Imprime los resultados en la consola                             3
+Solicita los datos necesarios por medio de input() en el main    5
+Se entrega en un archivo comprimido                              1
+El programa se ejecuta correctamente                             1
+No presenta errores de sintaxis                                  1
+---------------------------------------------------------------------------------------
+Total                                                            41
+`;
+
+    class SeededRandom {
+      constructor(seed) { this.seed = seed; }
+      next() {
+        this.seed = (this.seed * 9301 + 49297) % 233280;
+        return this.seed / 233280;
+      }
+      choice(arr) { return arr[Math.floor(this.next() * arr.length)]; }
+    }
+
+    function generarEnunciado(cedula, nombre, tienda, ciudad, membresia, promo, consola, genero) {
+      return `UNIVERSIDAD POLITÉCNICA INTERNACIONAL
+EXAMEN FINAL - PROGRAMACIÓN I
+III CUATRIMESTRE 2025
+
+Estudiante: ${nombre}
+Identificación: ${cedula}
+
+INSTRUCCIONES GENERALES
+1. La prueba consta de 1 ejercicio de programación.
+2. Trabaje ordenadamente y de manera individual.
+3. Para la entrega, comprima la carpeta del proyecto y súbala a la asignación correspondiente.
+
+───────────────────────────────────────────────────────────────────────────────
+
+ENUNCIADO
+
+La tienda ${tienda}, ubicada en ${ciudad}, desea automatizar el cálculo del costo total de una compra de videojuegos.
+Actualmente, la tienda ofrece descuentos por ${membresia} y por promociones temporales (código: ${promo}).
+Además, su inventario se concentra principalmente en juegos de ${genero} para ${consola}.
+
+Se solicita desarrollar un programa en Python que calcule el costo total de una compra en una tienda de videojuegos utilizando una clase. Los datos serán ingresados por el usuario e incluirán:
+• Nombre del cliente
+• Cantidad de juegos adquiridos
+• Costo promedio por juego
+• Porcentaje de descuento aplicado (por ejemplo, membresía o promoción)
+
+───────────────────────────────────────────────────────────────────────────────
+
+INDICACIONES:
+1. Inicie Visual Studio Code y cree un nuevo proyecto en Python.
+2. Nombre el proyecto como: app${cedula}_NombreApellidos
+3. Dentro de appVideojuegos_NombreApellidos, cree una carpeta llamada examen
+4. Dentro de examen, cree los archivos: __init__.py y videojuegos.py
+5. En videojuegos.py, cree una clase llamada TiendaVideojuegos
+
+6. Dentro de TiendaVideojuegos, cree la clase principal llamada Videojuegos:
+
+6.1 Constructor
+Cree el método constructor que reciba como parámetros: nombre del cliente, cantidad de juegos adquiridos, costo promedio por juego y porcentaje de descuento aplicado.
+
+6.2 Funciones obligatorias (dentro de Videojuegos):
+• calcular_costo_juegos(self): Cantidad de juegos * costo promedio por juego
+• calcular_descuento(self): Costo de los juegos * (porcentaje / 100)
+• calcular_costo_total(self): Costo de los juegos - descuento
+• guardar_resultado(self): Guarda los datos y resultados en un archivo de texto
+• mostrar_resultado(self): Imprime los resultados en consola
+
+7. Requisitos del main
+Menú:
+1) Ingresar datos
+2) Calcular costo
+3) Salir
+
+• El menú se repite hasta que el usuario seleccione Salir
+• Guardar los datos y resultados en un archivo .txt usando el modo "a" (append)
+• Solicitar los datos por input() en el main
+• Imprimir resultados en la consola
+
+───────────────────────────────────────────────────────────────────────────────
+
+RÚBRICA DE EVALUACIÓN
+
+${RUBRICA}`;
+    }
+
+    function buscarExamen() {
+      const cedula = document.getElementById('cedula').value.trim();
+      const errorDiv = document.getElementById('error-mensaje');
+
+      if (!cedula) {
+        errorDiv.innerHTML = '<div class="error">Por favor ingrese un número de identificación.</div>';
+        return;
+      }
+
+      const estudiante = ESTUDIANTES.find(e => e[0] === cedula);
+      if (!estudiante) {
+        errorDiv.innerHTML = '<div class="error">El número de identificación no se encuentra registrado.</div>';
+        return;
+      }
+
+      document.body.setAttribute('data-student', cedula);
+
+      const digits = (cedula.match(/\d+/g) || ['0']).join('');
+      const seed = parseInt(digits, 10) || 12345;
+      const rnd = new SeededRandom(seed);
+
+      const tienda = rnd.choice(TIENDAS);
+      const ciudad = rnd.choice(CIUDADES);
+      const membresia = rnd.choice(MEMBRESIAS);
+      const promo = rnd.choice(PROMOS);
+      const consola = rnd.choice(CONSOLAS);
+      const genero = rnd.choice(GENEROS);
+
+      const enunciado = generarEnunciado(cedula, estudiante[1], tienda, ciudad, membresia, promo, consola, genero);
+
+      document.getElementById('nombre-estudiante').textContent = estudiante[1];
+      document.getElementById('cedula-estudiante').textContent = cedula;
+      document.getElementById('contenido-examen').textContent = enunciado;
+
+      document.querySelector('.formulario-seccion').classList.remove('activo');
+      document.querySelector('.examen-seccion').classList.add('activo');
+    }
+
+    function volverAlInicio() {
+      document.getElementById('cedula').value = '';
+      document.getElementById('error-mensaje').innerHTML = '';
+      document.querySelector('.examen-seccion').classList.remove('activo');
+      document.querySelector('.formulario-seccion').classList.add('activo');
+      document.body.removeAttribute('data-student');
+    }
+
+    document.getElementById('cedula').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') buscarExamen();
+    });
+
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes slideIn {
+        from { transform: translateX(400px); opacity: 0; }
+        to   { transform: translateX(0); opacity: 1; }
+      }
+    `;
+    document.head.appendChild(style);
+  </script>
+</body>
+</html>
